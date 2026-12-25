@@ -10,6 +10,7 @@ Pilote un ou plusieurs récepteurs ATS Mini (SI4732, firmware 2.48) en Wi-Fi ou 
 |---|---|
 | Windows 10 et 11, 64 bits | [ATS-Mini-Console-Windows.exe](https://github.com/F4HXN/ats-mini-console/releases/latest/download/ATS-Mini-Console-Windows.exe) |
 | Debian 12, Ubuntu 22.04 ou plus récents | [ATS-Mini-Console-Linux.deb](https://github.com/F4HXN/ats-mini-console/releases/latest/download/ATS-Mini-Console-Linux.deb) |
+| Autres Linux 64 bits (Fedora, Arch…), sans installation | [ATS-Mini-Console-Linux.AppImage](https://github.com/F4HXN/ats-mini-console/releases/latest/download/ATS-Mini-Console-Linux.AppImage) |
 | Android 8 ou plus | [ATS-Mini-Console-Android.apk](https://github.com/F4HXN/ats-mini-console/releases/latest/download/ATS-Mini-Console-Android.apk) |
 
 L'application Android et son code sont dans le dossier [android](android/).
