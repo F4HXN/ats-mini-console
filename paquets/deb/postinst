@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  D=/opt/ats-mini-console; Q=$(echo "$D"/usr/python/lib/python3.*/site-packages/PyQt5/Qt5/lib)
+  # seules les bibliothèques d'affichage absentes du système sont prises dans « secours »
+  L=$(/sbin/ldconfig -p)
+  for f in "$D"/secours/*; do
+    n=${f##*/}
+    if echo "$L" | grep -qF "	$n (libc6,x86-64"; then
+      if [ -L "$Q/$n" ]; then rm "$Q/$n"; fi
+    else
+      ln -sf "$f" "$Q/$n"
+    fi
+  done
+  if [ -d /run/udev ] && command -v udevadm >/dev/null; then
+    udevadm control --reload || true
+    udevadm trigger --subsystem-match=tty --action=change || true
+  fi
+fi

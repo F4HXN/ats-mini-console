@@ -1,0 +1,12 @@
+Package: ats-mini-console
+Version: @VERSION@
+Architecture: amd64
+Maintainer: F4HXN <f4hxn@localhost>
+Installed-Size: @TAILLE@
+Depends: libc6 (>= 2.34)
+Section: hamradio
+Priority: optional
+Description: Pilote un ou plusieurs ATS Mini depuis le PC
+ Commande de l'ATS Mini en Wi-Fi ou par l'USB : fréquence, bandes, modes,
+ mémoires modifiables, recherche automatique des postes.
+ Python et Qt sont dans le paquet : rien d'autre à installer.

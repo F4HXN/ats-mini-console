@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ATS Mini Console
+GenericName=Récepteur ATS Mini
+Comment=Pilote un ou plusieurs ATS Mini en Wi-Fi ou par l'USB
+Exec=@DIR@/ats_mini_console.py
+Icon=ats-mini-console
+Terminal=false
+Categories=HamRadio;Network;
+Keywords=radio;ats;mini;récepteur;si4732;
+StartupWMClass=ats-mini-console

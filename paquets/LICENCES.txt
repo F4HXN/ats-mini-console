@@ -1,0 +1,11 @@
+ATS Mini Console, par F4HXN. Programme fourni sans garantie.
+
+Composants fournis avec le programme :
+- Python (Python Software Foundation License), https://www.python.org
+- PyQt5 (GPL v3), Riverbank Computing, https://www.riverbankcomputing.com
+- Qt 5.15 (LGPL v3), The Qt Company, https://www.qt.io
+- pySerial (BSD), https://github.com/pyserial/pyserial
+- Windows : bibliothèques Visual C++ (Microsoft)
+- Linux : certifi (MPL 2.0), bibliothèques d'Ubuntu 22.04, licences à côté de ce fichier
+
+Horaires des stations en ondes courtes : EiBi, https://www.eibispace.de

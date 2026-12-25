@@ -1,0 +1,2 @@
+# ATS Mini (Espressif ESP32-S3) : accès USB pour l'utilisateur assis devant le PC, sans groupe dialout
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"

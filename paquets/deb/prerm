@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+# liens ajoutés à l'installation
+find /opt/ats-mini-console/usr/python -type l -lname '/opt/ats-mini-console/secours/*' -delete 2>/dev/null || true
