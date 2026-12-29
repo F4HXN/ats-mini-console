@@ -23,18 +23,19 @@ import java.util.concurrent.TimeUnit
 
 const val VID_ESPRESSIF = 0x303A
 
-/** Recherche des postes, sans rien connaître à l'avance : USB, annonces du réseau, puis balayage du réseau local. */
+/** Recherche des postes, sans rien connaître à l'avance : USB, Bluetooth, annonces du réseau, puis balayage du réseau local. */
 object Recherche {
     fun usb(ctx: Context): List<Source> = (ctx.getSystemService(Context.USB_SERVICE) as UsbManager).deviceList.values
         .filter { it.vendorId == VID_ESPRESSIF }.map { Source("usb", it.deviceName, "USB" + if (it.deviceName.length > 3) " " + it.deviceName.takeLast(3) else "") }
 
     suspend fun tout(ctx: Context, connus: List<Source>): List<Source> = withContext(Dispatchers.IO) {
+        val bluetooth = async { Bluetooth.postes(ctx) }
         val r = usb(ctx).toMutableList()
         fun vus() = r.map { it.cible }
         for ((nom, ip) in annonces(ctx)) if (ip !in vus() && (nom.contains("ats", true) || estAts(ip, 2500))) r += Source("wifi", ip, nom)
         for (c in connus) if (c.genre == "wifi" && c.cible !in vus() && estAts(c.cible.substringBefore(':'), 4000)) r += c
         if (r.none { it.genre == "wifi" }) r += balayer(ctx).map { Source("wifi", it, "ATS Mini ${it.substringAfterLast('.')}") }
-        r
+        r + bluetooth.await()
     }
 
     /** Services web annoncés sur le réseau (mDNS) : nom, adresse. */

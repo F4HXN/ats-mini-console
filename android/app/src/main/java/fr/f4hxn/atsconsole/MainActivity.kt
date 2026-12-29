@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,6 +35,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val bluetooth = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { m.bluetoothRepondu(Bluetooth.autorise(this)) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val sombre = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)       // le fond du thème continue sous les barres d'Android
@@ -45,6 +48,7 @@ class MainActivity : ComponentActivity() {
             val drapeau = if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             g.deviceList[s.cible]?.let { g.requestPermission(it, PendingIntent.getBroadcast(this, 0, Intent(accord).setPackage(packageName), drapeau)) }
         }
+        m.demanderBluetooth = { bluetooth.launch(Bluetooth.PERMISSIONS) }
         if (savedInstanceState == null) branche(intent)
         setContent {
             val liaison by m.poste.liaison.collectAsState()
@@ -70,5 +74,5 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); branche(intent) }
     override fun onStart() { super.onStart(); m.auPremierPlan(true) }
     override fun onStop() { if (!isChangingConfigurations) m.auPremierPlan(false); super.onStop() }
-    override fun onDestroy() { unregisterReceiver(usb); m.demanderUsb = {}; super.onDestroy() }
+    override fun onDestroy() { unregisterReceiver(usb); m.demanderUsb = {}; m.demanderBluetooth = {}; super.onDestroy() }
 }

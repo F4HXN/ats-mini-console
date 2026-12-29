@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "fr.f4hxn.atsconsole"
     compileSdk = 36
-    defaultConfig { applicationId = "fr.f4hxn.atsconsole"; minSdk = 26; targetSdk = 36; versionCode = 4; versionName = "1.1.2" }
+    defaultConfig { applicationId = "fr.f4hxn.atsconsole"; minSdk = 26; targetSdk = 36; versionCode = 5; versionName = "1.2.0" }
     // signé avec la clé de débogage du PC qui construit
     buildTypes { release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("debug") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

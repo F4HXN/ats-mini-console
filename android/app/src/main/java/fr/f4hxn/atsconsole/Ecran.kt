@@ -394,13 +394,13 @@ private fun ChoixPoste(m: Modele) {
             .clickable { m.prendre(s) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(s.nom, color = Texte, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(if (s.genre == "usb") "Câble USB" else "Wi-Fi · ${s.cible}", color = th.doux, fontSize = 13.sp)
+                Text(when (s.genre) { "usb" -> "Câble USB"; "ble" -> "Bluetooth"; else -> "Wi-Fi · ${s.cible}" }, color = th.doux, fontSize = 13.sp)
             }
             if (s == m.source) Text("choisi", color = Jaune, fontSize = 13.sp)
         }
         if (m.cherche) Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(20.dp), color = Jaune, strokeWidth = 2.dp); Text("  Recherche en Wi-Fi et en USB…", color = Texte, fontSize = 14.sp)
-        } else if (l.isEmpty()) Text("Aucun poste trouvé. Il doit être allumé, sur le même Wi-Fi, avec TCP Mode sur « Ad hoc » ; ou branché en USB, avec USB Mode sur « Ad hoc ».", color = Texte, fontSize = 14.sp)
+            CircularProgressIndicator(Modifier.size(20.dp), color = Jaune, strokeWidth = 2.dp); Text("  Recherche en Wi-Fi, en Bluetooth et en USB…", color = Texte, fontSize = 14.sp)
+        } else if (l.isEmpty()) Text("Aucun poste trouvé. Il doit être allumé, tout près, avec Bluetooth sur « Ad hoc » ; ou sur le même Wi-Fi, avec TCP Mode sur « Ad hoc » ; ou branché en USB, avec USB Mode sur « Ad hoc ».", color = Texte, fontSize = 14.sp)
         Spacer(Modifier.height(14.dp))
         Text("Ou saisir l'adresse affichée sur le poste :", color = th.doux, fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))
@@ -440,6 +440,7 @@ private fun Aide(fermer: () -> Unit) = Boite("Aide", fermer, { Bouton("Fermer", 
     @Composable fun p(s: String) = Text(s, color = Texte, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(bottom = 6.dp))
     t("Relier le poste")
     p("En Wi-Fi : le poste et cet appareil doivent être sur le même réseau. Sur le poste : Settings → Wi-Fi → AP+Connect ou Connect, puis Settings → TCP Mode → Ad hoc. Un seul appareil à la fois peut piloter le poste en Wi-Fi : cette appli rend la liaison quand tu la quittes.")
+    p("En Bluetooth : marche partout, même dehors sans Wi-Fi. Sur le poste : Settings → Bluetooth → Ad hoc. Ici : touche le nom du poste en haut, puis Rechercher, et choisis la ligne « Bluetooth ». Le poste n'accepte qu'un appareil à la fois : ferme les autres applis qui le pilotent.")
     p("Par USB : relie le poste à cet appareil avec un câble USB-C (adaptateur OTG s'il le faut). Sur le poste : Settings → USB Mode → Ad hoc. Android demande une autorisation la première fois.")
     t("Écouter la FM (VHF, 64 à 108 MHz)")
     p("Le plus rapide : touche l'afficheur, puis tape la fréquence en MHz, par exemple 103,5. Le poste passe tout seul sur la bande VHF, en FM.")

@@ -1,6 +1,6 @@
 # ATS Mini Console
 
-Pilote un ou plusieurs récepteurs ATS Mini (SI4732, firmware 2.48) en Wi-Fi ou par l'USB, depuis **Linux**, **Windows** et **Android**.
+Pilote un ou plusieurs récepteurs ATS Mini (SI4732, firmware 2.48) en Wi-Fi ou par l'USB, depuis **Linux**, **Windows** et **Android**. Sous Android, aussi en Bluetooth (depuis la 1.2.0).
 
 ![La console sous Linux](docs/linux.webp)
 
@@ -17,7 +17,7 @@ L'application Android et son code sont dans le dossier [android](android/).
 
 ## Sur le poste
 
-Settings → TCP Mode → **Ad hoc** pour le Wi-Fi, USB Mode → **Ad hoc** pour l'USB. En Wi-Fi, le poste n'accepte qu'une liaison à la fois : fermer les autres applis PC qui le pilotent.
+Settings → TCP Mode → **Ad hoc** pour le Wi-Fi, USB Mode → **Ad hoc** pour l'USB, Bluetooth → **Ad hoc** pour le Bluetooth (Android seulement). En Wi-Fi, le poste n'accepte qu'une liaison à la fois : fermer les autres applis PC qui le pilotent.
 
 ## Fonctions
 
@@ -31,7 +31,7 @@ Settings → TCP Mode → **Ad hoc** pour le Wi-Fi, USB Mode → **Ad hoc** pour
 
 ## Limites du poste
 
-- Le son ne sort que du poste : ni l'USB ni le Wi-Fi ne le transportent.
+- Le son ne sort que du poste : ni l'USB, ni le Wi-Fi, ni le Bluetooth ne le transportent.
 - SoftMute, squelch et AVC n'ont pas de commande dans le protocole Ad hoc (`ParserAdhoc.cpp` v2.48) : pas de touche.
 - « Cherche » est fait par l'appli, pas à pas : le poste ne donne que deux mesures par seconde.
 - Le nom RDS n'est pas transmis ; le nom affiché vient des mémoires ou d'EiBi (ondes courtes et moyennes). Les horaires EiBi sont pris sur rtl-sdr.fr, sinon sur eibispace.de.

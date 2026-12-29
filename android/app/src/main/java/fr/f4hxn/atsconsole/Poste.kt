@@ -14,12 +14,12 @@ import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.min
 
-/** Un poste trouvé ou saisi. genre : « wifi » (cible = adresse) ou « usb » (cible = nom du périphérique). */
+/** Un poste trouvé ou saisi. genre : « wifi » (cible = adresse), « ble » (cible = adresse Bluetooth) ou « usb » (cible = nom du périphérique). */
 data class Source(val genre: String, val cible: String, val nom: String)
 
 enum class Liaison { Coupee, Attente, Ok }
 
-private interface Lien {
+internal interface Lien {
     /** Octets lus, 0 si rien n'est arrivé, −1 si la liaison est coupée. */
     fun lire(t: ByteArray): Int
     fun ecrire(o: ByteArray)
@@ -83,7 +83,7 @@ private class LienUsb(g: UsbManager, d: UsbDevice) : Lien {
 }
 
 /** Liaison avec un poste à la fois. La lecture a son fil ; les suites de commandes en ont un autre. */
-class Poste(ctx: Context) {
+class Poste(private val ctx: Context) {
     private val usb = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
     val liaison = MutableStateFlow(Pair(Liaison.Coupee, ""))
     val etat = MutableStateFlow<Etat?>(null)
@@ -139,9 +139,17 @@ class Poste(ctx: Context) {
         while (!s.arret) {
             nbEtats = 0
             val l = try {
-                if (src.genre == "usb") LienUsb(usb, usb.deviceList[src.cible] ?: throw IOException("poste débranché")) else LienWifi(src.cible)
+                when (src.genre) {
+                    "usb" -> LienUsb(usb, usb.deviceList[src.cible] ?: throw IOException("poste débranché"))
+                    "ble" -> LienBle(ctx, src.cible)
+                    else -> LienWifi(src.cible)
+                }
             } catch (e: Exception) {
-                annoncer(Liaison.Coupee, if (src.genre == "usb") "USB : ${e.message}" else "${src.cible} ne répond pas, nouvel essai…")
+                annoncer(Liaison.Coupee, when (src.genre) {
+                    "usb" -> "USB : ${e.message}"
+                    "ble" -> "Bluetooth : ${e.message}, nouvel essai…"
+                    else -> "${src.cible} ne répond pas, nouvel essai… Hors de chez toi, choisis le poste en Bluetooth"
+                })
                 dormir(s, 4000); continue
             }
             val garde = synchronized(verrou) { if (s.arret) false else { s.lien = l; true } }
@@ -162,16 +170,16 @@ class Poste(ctx: Context) {
 
     /** Lit jusqu'à la coupure ; renvoie la raison. */
     private fun lire(src: Source, s: Session, l: Lien, annoncer: (Liaison, String) -> Unit): String {
-        val usbGenre = src.genre == "usb"
+        val wifi = src.genre == "wifi"
         var derniere = maintenant()
-        // en USB la ligne d'état peut déjà être active : on écoute avant de la demander (« t » l'inverse)
-        if (!usbGenre) ecrire("t")
-        var relance = derniere + if (usbGenre) 1200 else 3000
+        // en USB et en Bluetooth la ligne d'état peut déjà être active : on écoute avant de la demander (« t » l'inverse)
+        if (wifi) ecrire("t")
+        var relance = derniere + if (wifi) 3000 else 1200
         var signale = false; var recu = false
         val t = ByteArray(4096); val ligne = StringBuilder()
         while (!s.arret) {
             val n = try { l.lire(t) } catch (_: IOException) { return "Liaison perdue, reconnexion…" }
-            if (n < 0) return if (recu || usbGenre) "Liaison perdue, reconnexion…"
+            if (n < 0) return if (recu || !wifi) "Liaison perdue, reconnexion…"
                               else "Le poste refuse la liaison : un autre appareil le pilote déjà, ou TCP Mode est éteint"
             if (n > 0) recu = true
             for (i in 0 until n) {
@@ -187,7 +195,7 @@ class Poste(ctx: Context) {
             if (m > relance) { ecrire("t"); relance = m + 3000 }
             if (m - derniere > 7000 && !signale) {
                 signale = true; nbEtats = 0
-                annoncer(Liaison.Coupee, "Pas d'état reçu : dans le poste, Settings → ${if (usbGenre) "USB Mode" else "TCP Mode"} → Ad hoc")
+                annoncer(Liaison.Coupee, "Pas d'état reçu : dans le poste, Settings → ${when (src.genre) { "usb" -> "USB Mode"; "ble" -> "Bluetooth"; else -> "TCP Mode" }} → Ad hoc")
             }
         }
         return ""

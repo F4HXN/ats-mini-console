@@ -57,6 +57,7 @@ class Modele(app: Application) : AndroidViewModel(app) {
     var origine: Map<Int, Memoire> = emptyMap(); private set
     var compteRendu by mutableStateOf<Pair<Boolean, String>?>(null)
     var demanderUsb: (Source) -> Unit = {}
+    var demanderBluetooth: () -> Unit = {}
     private var devant = false
     private var effacer: Job? = null
 
@@ -69,7 +70,7 @@ class Modele(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             poste.etat.collect { if (it != null && it.volume > 0 && volumeAvant > 0 && System.currentTimeMillis() - muetA > 1500) volumeAvant = 0 }
         }
-        lireSource("source")?.let { source = it } ?: chercher()
+        source = lireSource("source")
     }
 
     fun dire(t: String) {
@@ -96,8 +97,9 @@ class Modele(app: Application) : AndroidViewModel(app) {
     private fun connus(): List<Source> = try { JSONArray(prefs.getString("connus", "[]")).let { a -> (0 until a.length()).map { lire(a.getJSONObject(it)) } } } catch (_: Exception) { emptyList() }
 
     // ---- choix du poste
-    fun chercher() {
+    fun chercher(demander: Boolean = true) {
         if (cherche) return
+        if (demander && !Bluetooth.autorise(getApplication())) { demanderBluetooth(); return }      // la recherche reprend après la réponse
         cherche = true
         viewModelScope.launch {
             trouves = Recherche.tout(getApplication(), connus())
@@ -134,14 +136,21 @@ class Modele(app: Application) : AndroidViewModel(app) {
             if (d == null) { poste.fermer(); dire("Aucun poste branché en USB"); return }
             val vrai = s.copy(cible = d.deviceName); source = vrai
             if (g.hasPermission(d)) poste.ouvrir(vrai) else { poste.fermer(); demanderUsb(vrai) }
-        } else poste.ouvrir(s)
+        } else if (s.genre == "ble" && !Bluetooth.autorise(getApplication())) { poste.fermer(); demanderBluetooth() }
+        else poste.ouvrir(s)
+    }
+
+    /** Réponse à la demande d'accès au Bluetooth. Refusé : le Wi-Fi et l'USB marchent quand même. */
+    fun bluetoothRepondu(oui: Boolean) {
+        if (source?.genre == "ble" && !choisir) { if (oui) relier() else dire("Accès au Bluetooth refusé : autorise « Appareils à proximité » pour cette appli") }
+        else chercher(false)
     }
 
     /** En arrière-plan la liaison est rendue : le poste n'en accepte qu'une en Wi-Fi. Une écriture en cours va d'abord au bout. */
     fun auPremierPlan(oui: Boolean) {
         if (devant == oui) return
         devant = oui
-        if (oui) { if (poste.liaison.value.first != Liaison.Ok) relier() }
+        if (oui) { if (source == null) { if (trouves.isEmpty()) chercher() } else if (poste.liaison.value.first != Liaison.Ok) relier() }
         else viewModelScope.launch(Dispatchers.Default) {
             poste.occupe.first { it != "Écriture des mémoires" }
             if (!devant) poste.fermer()
